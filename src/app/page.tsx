@@ -1,23 +1,21 @@
-"use client";
+import { ChatContainer } from "@/components/chat-container";
+import LoadingSkeleton from "./loading";
+import { Suspense } from "react";
 
-import { Thread } from "@/components/thread";
-import { StreamProvider } from "@/providers/Stream";
-import { ThreadProvider } from "@/providers/Thread";
-import { ArtifactProvider } from "@/components/thread/artifact";
-import { Toaster } from "@/components/ui/sonner";
-import React from "react";
-
-export default function DemoPage(): React.ReactNode {
+/**
+ * HomePage - Server Component
+ *
+ * 这是服务端渲染的入口页面，负责：
+ * 1. 服务端数据预取（如需要）
+ * 2. SEO 优化（metadata）
+ * 3. 渲染 Loading 状态
+ *
+ * 实际的聊天界面在 ChatContainer (Client Component) 中
+ */
+export default function HomePage() {
   return (
-    <React.Suspense fallback={<div>Loading (layout)...</div>}>
-      <Toaster />
-      <ThreadProvider>
-        <StreamProvider>
-          <ArtifactProvider>
-            <Thread />
-          </ArtifactProvider>
-        </StreamProvider>
-      </ThreadProvider>
-    </React.Suspense>
+    <Suspense fallback={<LoadingSkeleton />}>
+      <ChatContainer />
+    </Suspense>
   );
 }

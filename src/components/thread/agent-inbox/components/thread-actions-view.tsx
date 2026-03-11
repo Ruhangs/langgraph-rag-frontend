@@ -1,6 +1,7 @@
+"use client";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Interrupt } from "@langchain/langgraph-sdk";
-import { Button } from "@/components/ui/button";
 import { ThreadIdCopyable } from "./thread-id";
 import { InboxItemInput } from "./inbox-item-input";
 import useInterruptedActions from "../hooks/use-interrupted-actions";
@@ -10,6 +11,7 @@ import { useQueryState } from "nuqs";
 import { constructOpenInStudioURL, buildDecisionFromState } from "../utils";
 import { Decision, HITLRequest, DecisionType, ActionRequest } from "../types";
 import { useStreamContext } from "@/providers/Stream";
+import { Button } from "antd";
 
 interface ThreadActionsViewProps {
   interrupt: Interrupt<HITLRequest>;
@@ -32,23 +34,21 @@ function ButtonGroup({
   return (
     <div className="flex flex-row items-center justify-center gap-0">
       <Button
-        variant="outline"
+        variant="outlined"
         className={cn(
           "rounded-l-md rounded-r-none border-r-[0px]",
           showingState ? "text-black" : "bg-white",
         )}
-        size="sm"
         onClick={handleShowState}
       >
         State
       </Button>
       <Button
-        variant="outline"
+        variant="outlined"
         className={cn(
           "rounded-l-none rounded-r-md border-l-[0px]",
           showingDescription ? "text-black" : "bg-white",
         )}
-        size="sm"
         onClick={handleShowDescription}
       >
         Description
@@ -77,7 +77,7 @@ function getDecisionStatus(
 }
 
 function getActionTitle(action?: ActionRequest) {
-  return action?.name ?? "Unknown interrupt";
+  return action?.name ?? "未知的中断";
 }
 
 export function ThreadActionsView({
@@ -151,21 +151,6 @@ export function ThreadActionsView({
     setCurrentIndex(0);
     setAddressedActions(new Map());
   }, [interrupt]);
-
-  const handleOpenInStudio = () => {
-    if (!apiUrl) {
-      toast.error("Error", {
-        description: "Please set the LangGraph deployment URL in settings.",
-        duration: 5000,
-        richColors: true,
-        closeButton: true,
-      });
-      return;
-    }
-
-    const studioUrl = constructOpenInStudioURL(apiUrl, threadId ?? undefined);
-    window.open(studioUrl, "_blank");
-  };
 
   const handleApproveAll = useCallback(() => {
     if (!hasMultipleActions) return;
@@ -300,8 +285,7 @@ export function ThreadActionsView({
     return (
       <div className="flex min-h-full w-full flex-col items-center justify-center rounded-2xl bg-gray-50/50 p-8">
         <p className="text-sm text-gray-600">
-          Unable to render interrupt. The data provided is not in the expected
-          HITL format.
+          无法渲染中断，提供的数据不是预期的HITL格式。
         </p>
       </div>
     );
@@ -309,17 +293,17 @@ export function ThreadActionsView({
   const interruptValue = singleActionInterrupt.value as HITLRequest;
 
   return (
-    <div className="flex min-h-full w-full max-w-full flex-col gap-9">
+    <div className="flex min-h-full w-full max-w-full flex-col gap-3">
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <div className="flex items-center justify-start gap-3">
-          <p className="text-2xl tracking-tighter text-pretty">
+          <p className="font-medium tracking-tighter text-pretty">
             {hasMultipleActions
               ? `${currentTitle} (${currentIndex + 1}/${actionRequests.length})`
               : currentTitle}
           </p>
           {threadId && <ThreadIdCopyable threadId={threadId} />}
         </div>
-        <div className="flex flex-row items-center justify-start gap-2">
+        {/* <div className="flex flex-row items-center justify-start gap-2">
           {apiUrl && (
             <Button
               size="sm"
@@ -336,10 +320,9 @@ export function ThreadActionsView({
             showingState={showState}
             showingDescription={showDescription}
           />
-        </div>
+        </div> */}
       </div>
-
-      <div className="flex w-full flex-row flex-wrap items-center justify-start gap-2">
+      {/* <div className="flex w-full flex-row flex-wrap items-center justify-start gap-2">
         <Button
           variant="outline"
           className="border-gray-500 bg-white font-normal text-gray-800"
@@ -358,7 +341,7 @@ export function ThreadActionsView({
             Approve All
           </Button>
         )}
-      </div>
+      </div> */}
 
       {hasMultipleActions && (
         <div className="flex w-full items-center gap-2">
@@ -379,7 +362,7 @@ export function ThreadActionsView({
                     "outline-primary outline-2 outline-offset-2",
                 )}
               >
-                <span className="sr-only">Action {index + 1}</span>
+                <span className="sr-only">操作 {index + 1}</span>
               </button>
             );
           })}
@@ -407,16 +390,14 @@ export function ThreadActionsView({
         <div className="flex w-full items-center justify-between">
           <div className="flex gap-2">
             <Button
-              variant="outline"
-              size="sm"
+              variant="outlined"
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
             >
-              Previous
+              上一个
             </Button>
             <Button
-              variant="outline"
-              size="sm"
+              variant="outlined"
               disabled={currentIndex === actionRequests.length - 1}
               onClick={() =>
                 setCurrentIndex((prev) =>
@@ -424,25 +405,23 @@ export function ThreadActionsView({
                 )
               }
             >
-              Next
+              下一个
             </Button>
           </div>
           <Button
-            variant="brand"
+            type="primary"
             disabled={!hasAllDecisions || submittingAll}
             onClick={handleSubmitAll}
           >
             {submittingAll
-              ? "Submitting..."
-              : `Submit all ${actionRequests.length} decisions`}
+              ? "提交中..."
+              : `提交所有 ${actionRequests.length} decisions`}
           </Button>
         </div>
       )}
 
       {!hasMultipleActions && streamFinished && (
-        <p className="text-base font-medium text-green-600">
-          Successfully finished Graph invocation.
-        </p>
+        <p className="text-base font-medium text-green-600">成功完成调用。</p>
       )}
     </div>
   );

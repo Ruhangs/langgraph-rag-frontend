@@ -44,39 +44,45 @@ export function useFileUpload({
     return false;
   };
 
-  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files) return;
-    const fileArray = Array.from(files);
-    const validFiles = fileArray.filter((file) =>
-      SUPPORTED_FILE_TYPES.includes(file.type),
-    );
-    const invalidFiles = fileArray.filter(
-      (file) => !SUPPORTED_FILE_TYPES.includes(file.type),
-    );
-    const duplicateFiles = validFiles.filter((file) =>
-      isDuplicate(file, contentBlocks),
-    );
-    const uniqueFiles = validFiles.filter(
-      (file) => !isDuplicate(file, contentBlocks),
-    );
+  const handleFileUpload = async ({
+    file,
+    fileList,
+  }: {
+    file: any;
+    fileList: any[];
+  }) => {
+    const files = fileList;
+    // if (!files) return;
+    // const fileArray = Array.from(files);
+    // const validFiles = fileArray.filter((file) =>
+    //   SUPPORTED_FILE_TYPES.includes(file.type),
+    // );
+    // const invalidFiles = fileArray.filter(
+    //   (file) => !SUPPORTED_FILE_TYPES.includes(file.type),
+    // );
+    // const duplicateFiles = validFiles.filter((file) =>
+    //   isDuplicate(file, contentBlocks),
+    // );
+    // const uniqueFiles = validFiles.filter(
+    //   (file) => !isDuplicate(file, contentBlocks),
+    // );
 
-    if (invalidFiles.length > 0) {
-      toast.error(
-        "You have uploaded invalid file type. Please upload a JPEG, PNG, GIF, WEBP image or a PDF.",
-      );
-    }
-    if (duplicateFiles.length > 0) {
-      toast.error(
-        `Duplicate file(s) detected: ${duplicateFiles.map((f) => f.name).join(", ")}. Each file can only be uploaded once per message.`,
-      );
-    }
+    // if (invalidFiles.length > 0) {
+    //   toast.error(
+    //     "You have uploaded invalid file type. Please upload a JPEG, PNG, GIF, WEBP image or a PDF.",
+    //   );
+    // }
+    // if (duplicateFiles.length > 0) {
+    //   toast.error(
+    //     `Duplicate file(s) detected: ${duplicateFiles.map((f) => f.name).join(", ")}. Each file can only be uploaded once per message.`,
+    //   );
+    // }
 
-    const newBlocks = uniqueFiles.length
-      ? await Promise.all(uniqueFiles.map(fileToContentBlock))
-      : [];
-    setContentBlocks((prev) => [...prev, ...newBlocks]);
-    e.target.value = "";
+    // const newBlocks = uniqueFiles.length
+    //   ? await Promise.all(uniqueFiles.map(fileToContentBlock))
+    //   : [];
+    // setContentBlocks((prev) => [...prev, ...newBlocks]);
+    // e.target.value = "";
   };
 
   // Drag and drop handlers

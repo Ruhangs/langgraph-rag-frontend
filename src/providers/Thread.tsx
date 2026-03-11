@@ -1,3 +1,5 @@
+"use client";
+
 import { validate } from "uuid";
 import { getApiKey } from "@/lib/api-key";
 import { Thread } from "@langchain/langgraph-sdk";
@@ -15,6 +17,7 @@ import { createClient } from "./client";
 
 interface ThreadContextType {
   getThreads: () => Promise<Thread[]>;
+  deleteThread: (threadId: string) => Promise<Thread[] | undefined>;
   threads: Thread[];
   setThreads: Dispatch<SetStateAction<Thread[]>>;
   threadsLoading: boolean;
@@ -27,9 +30,9 @@ function getThreadSearchMetadata(
   assistantId: string,
 ): { graph_id: string } | { assistant_id: string } {
   if (validate(assistantId)) {
-    return { assistant_id: assistantId };
+    return { assistant_id: assistantId }; // UUID格式 → 助手ID
   } else {
-    return { graph_id: assistantId };
+    return { graph_id: assistantId }; // 非UUID格式 → 图ID
   }
 }
 
@@ -53,8 +56,25 @@ export function ThreadProvider({ children }: { children: ReactNode }) {
     return threads;
   }, [apiUrl, assistantId]);
 
+  const deleteThread = useCallback(
+    async (threadId: string) => {
+      if (!apiUrl || !assistantId) return;
+      const client = createClient(apiUrl, getApiKey() ?? undefined);
+
+      await client.threads.delete(threadId);
+
+      setThreads((prevThreads) =>
+        prevThreads.filter((thread) => thread.thread_id !== threadId),
+      );
+
+      return threads;
+    },
+    [apiUrl, assistantId],
+  );
+
   const value = {
     getThreads,
+    deleteThread,
     threads,
     setThreads,
     threadsLoading,

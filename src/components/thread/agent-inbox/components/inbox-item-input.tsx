@@ -1,26 +1,30 @@
+"use client";
+
 import React from "react";
 import { DecisionWithEdits, SubmitType, HITLRequest } from "../types";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Undo2 } from "lucide-react";
 import { MarkdownText } from "../../markdown-text";
 import { haveArgsChanged, prettifyText } from "../utils";
 import { toast } from "sonner";
-
+import { Select, Button, Input, Form, InputNumber, Divider } from "antd";
+import { UndoOutlined } from "@ant-design/icons";
+import { isArray } from "lodash";
+const { TextArea } = Input;
+const { Item } = Form;
+// 表单重置按钮
 function ResetButton({ handleReset }: { handleReset: () => void }) {
   return (
     <Button
       onClick={handleReset}
-      variant="ghost"
       className="flex items-center justify-center gap-2 text-gray-500 hover:text-red-500"
+      classNames={{ icon: "flex items-center" }}
+      icon={<UndoOutlined />}
     >
-      <Undo2 className="h-4 w-4" />
-      <span>Reset</span>
+      <span>重置</span>
     </Button>
   );
 }
 
+// 参数渲染
 function ArgsRenderer({ args }: { args: Record<string, unknown> }) {
   return (
     <div className="flex w-full flex-col items-start gap-6">
@@ -35,10 +39,10 @@ function ArgsRenderer({ args }: { args: Record<string, unknown> }) {
             key={`args-${key}`}
             className="flex flex-col items-start gap-1"
           >
-            <p className="text-sm leading-[18px] text-wrap text-gray-600">
+            <p className="text-sm leading-4.5 text-wrap text-gray-600">
               {prettifyText(key)}
             </p>
-            <span className="w-full max-w-full rounded-xl bg-zinc-100 p-3 text-[13px] leading-[18px] text-black">
+            <span className="w-full max-w-full rounded-xl bg-zinc-100 p-3 text-[13px] leading-4.5 text-black">
               <MarkdownText>{stringValue}</MarkdownText>
             </span>
           </div>
@@ -67,7 +71,7 @@ interface InboxItemInputProps {
   setHasEdited: React.Dispatch<React.SetStateAction<boolean>>;
 
   handleSubmit: (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent> | React.KeyboardEvent,
+    e: React.MouseEvent<HTMLElement, MouseEvent> | React.KeyboardEvent,
   ) => Promise<void> | void;
 }
 
@@ -79,7 +83,7 @@ function ApproveOnly({
   isLoading: boolean;
   actionRequestArgs: Record<string, unknown>;
   handleSubmit: (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent> | React.KeyboardEvent,
+    e: React.MouseEvent<HTMLElement, MouseEvent> | React.KeyboardEvent,
   ) => Promise<void> | void;
 }) {
   return (
@@ -88,12 +92,12 @@ function ApproveOnly({
         <ArgsRenderer args={actionRequestArgs} />
       )}
       <Button
-        variant="brand"
+        type="primary"
         disabled={isLoading}
         onClick={handleSubmit}
         className="w-full"
       >
-        Approve
+        允许执行
       </Button>
     </div>
   );
@@ -117,9 +121,10 @@ function EditActionCard({
     key: string | string[],
   ) => void;
   handleSubmit: (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent> | React.KeyboardEvent,
+    e: React.MouseEvent<HTMLElement, MouseEvent> | React.KeyboardEvent,
   ) => Promise<void> | void;
 }) {
+  const [form] = Form.useForm();
   const defaultRows = React.useRef<Record<string, number>>({});
   const editResponse = humanResponse.find(
     (response) => response.type === "edit",
@@ -146,11 +151,9 @@ function EditActionCard({
     return null;
   }
 
-  const header = editResponse.acceptAllowed ? "Edit/Approve" : "Edit";
+  const header = editResponse.acceptAllowed ? "编辑/允许操作" : "编辑表单";
   const buttonText =
-    editResponse.acceptAllowed && !editResponse.editsMade
-      ? "Approve"
-      : "Submit";
+    editResponse.acceptAllowed && !editResponse.editsMade ? "允许" : "提交";
 
   const handleReset = () => {
     if (!editResponse.edited_action?.args) {
@@ -182,54 +185,83 @@ function EditActionCard({
     }
   };
 
+  const renderFormItemByValueType = (obj: Record<string, any>, key: string) => {
+    switch (obj.type) {
+      case "string":
+        if (defaultRows.current[key] === undefined) {
+          defaultRows.current[key] = !obj.value.toString().length
+            ? 2
+            : Math.max(obj.value.toString().length / 30, 7);
+        }
+        return (
+          <TextArea
+            disabled={isLoading}
+            className="h-full w-full max-w-full"
+            value={obj.value}
+            onChange={(event: any) =>
+              onEditChange(event.target.value, editResponse, key)
+            }
+            onKeyDown={handleKeyDown}
+            rows={defaultRows.current[key] || 2}
+          />
+        );
+      case "number":
+        return (
+          <InputNumber
+            placeholder="请输入数字"
+            defaultValue={3}
+          />
+        );
+      case "array":
+        return (
+          <Select
+            mode="multiple"
+            allowClear
+            style={{ width: "100%" }}
+            placeholder={obj.message}
+            onChange={(values) => {
+              onEditChange(values, editResponse, key);
+            }}
+            options={obj.option}
+          />
+        );
+      default:
+        return <Input placeholder="请输入" />;
+    }
+  };
+
   return (
     <div className="flex w-full min-w-full flex-col items-start gap-4 rounded-lg border border-gray-300 p-6">
       <div className="flex w-full items-center justify-between">
         <p className="text-base font-semibold text-black">{header}</p>
         <ResetButton handleReset={handleReset} />
       </div>
-
-      {Object.entries(editResponse.edited_action.args).map(
-        ([key, value], idx) => {
-          const stringValue =
-            typeof value === "string" || typeof value === "number"
-              ? value.toString()
-              : JSON.stringify(value, null);
-
-          if (defaultRows.current[key] === undefined) {
-            defaultRows.current[key] = !stringValue.length
-              ? 3
-              : Math.max(stringValue.length / 30, 7);
-          }
-
-          return (
-            <div
-              className="flex h-full w-full flex-col items-start gap-1 px-[1px]"
-              key={`allow-edit-args--${key}-${idx}`}
-            >
-              <div className="flex w-full flex-col items-start gap-[6px]">
-                <p className="min-w-fit text-sm font-medium">
-                  {prettifyText(key)}
-                </p>
-                <Textarea
-                  disabled={isLoading}
-                  className="h-full w-full max-w-full"
-                  value={stringValue}
-                  onChange={(event) =>
-                    onEditChange(event.target.value, editResponse, key)
-                  }
-                  onKeyDown={handleKeyDown}
-                  rows={defaultRows.current[key] || 8}
-                />
-              </div>
-            </div>
-          );
-        },
-      )}
+      <Form
+        layout="vertical"
+        form={form}
+        initialValues={editResponse.edited_action.args}
+        autoComplete="off"
+        className="w-full"
+      >
+        {Object.entries(editResponse.edited_action.args).map(
+          ([key, value], idx) => {
+            return (
+              <Item
+                label={prettifyText(value.label || "")}
+                name={prettifyText(key)}
+                key={`allow-edit-args--${key}-${idx}`}
+                rules={[{ required: value.required, message: value.message }]}
+              >
+                {renderFormItemByValueType(value as Record<string, any>, key)}
+              </Item>
+            );
+          },
+        )}
+      </Form>
 
       <div className="flex w-full items-center justify-end gap-2">
         <Button
-          variant="brand"
+          type="primary"
           disabled={isLoading}
           onClick={handleSubmit}
         >
@@ -253,7 +285,7 @@ function RejectActionCard({
   isLoading: boolean;
   onChange: (value: string, response: DecisionWithEdits) => void;
   handleSubmit: (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent> | React.KeyboardEvent,
+    e: React.MouseEvent<HTMLElement, MouseEvent> | React.KeyboardEvent,
   ) => Promise<void> | void;
   showArgs: boolean;
   actionArgs: Record<string, unknown>;
@@ -282,9 +314,9 @@ function RejectActionCard({
 
       {showArgs && <ArgsRenderer args={actionArgs} />}
 
-      <div className="flex w-full flex-col items-start gap-[6px]">
-        <p className="min-w-fit text-sm font-medium">Reason</p>
-        <Textarea
+      <div className="flex w-full flex-col items-start gap-1.5">
+        <p className="min-w-fit text-sm font-medium">反馈原因</p>
+        <TextArea
           disabled={isLoading}
           className="w-full max-w-full"
           value={rejectResponse.message ?? ""}
@@ -297,11 +329,11 @@ function RejectActionCard({
 
       <div className="flex w-full items-center justify-end gap-2">
         <Button
-          variant="brand"
+          type="primary"
           disabled={isLoading}
           onClick={handleSubmit}
         >
-          Submit rejection
+          拒绝
         </Button>
       </div>
     </div>
@@ -342,18 +374,17 @@ export function InboxItemInput({
     response: DecisionWithEdits,
     key: string | string[],
   ) => {
-    if (
-      (Array.isArray(change) && !Array.isArray(key)) ||
-      (!Array.isArray(change) && Array.isArray(key))
-    ) {
-      toast.error("Error", {
-        description: "Unable to update edited values.",
-        richColors: true,
-        closeButton: true,
-      });
-      return;
-    }
-
+    // if (
+    //   (Array.isArray(change) && !Array.isArray(key)) ||
+    //   (!Array.isArray(change) && Array.isArray(key))
+    // ) {
+    //   toast.error("Error", {
+    //     description: "无法更新已编辑的值。",
+    //     richColors: true,
+    //     closeButton: true,
+    //   });
+    //   return;
+    // }
     let valuesChanged = true;
     if (response.type === "edit" && response.edited_action) {
       const updatedArgs = { ...(response.edited_action.args || {}) };
@@ -361,11 +392,11 @@ export function InboxItemInput({
       if (Array.isArray(change) && Array.isArray(key)) {
         change.forEach((value, index) => {
           if (index < key.length) {
-            updatedArgs[key[index]] = value;
+            updatedArgs[key[index]].value = value;
           }
         });
       } else {
-        updatedArgs[key as string] = change as string;
+        updatedArgs[key as string].value = change as string;
       }
 
       valuesChanged = haveArgsChanged(updatedArgs, initialValues);
@@ -385,7 +416,7 @@ export function InboxItemInput({
 
     setHumanResponse((prev) => {
       if (response.type !== "edit" || !response.edited_action) {
-        console.error("Mismatched response type for edit", response.type);
+        console.error("编辑的响应类型不匹配", response.type);
         return prev;
       }
 
@@ -393,11 +424,22 @@ export function InboxItemInput({
         Array.isArray(change) && Array.isArray(key)
           ? {
               ...response.edited_action.args,
-              ...Object.fromEntries(key.map((k, index) => [k, change[index]])),
+              ...Object.fromEntries(
+                key.map((k, index) => [
+                  k,
+                  {
+                    ...response.edited_action.args[k as string],
+                    value: change[index],
+                  },
+                ]),
+              ),
             }
           : {
               ...response.edited_action.args,
-              [key as string]: change as string,
+              [key as string]: {
+                ...response.edited_action.args[key as string],
+                value: change,
+              },
             };
 
       const newEdit: DecisionWithEdits = {
@@ -470,9 +512,9 @@ export function InboxItemInput({
 
         {supportsMultipleMethods ? (
           <div className="mx-auto mt-3 flex items-center gap-3">
-            <Separator className="w-full" />
-            <p className="text-sm text-gray-500">Or</p>
-            <Separator className="w-full" />
+            <Divider className="w-full" />
+            <p className="text-sm text-gray-500">或者</p>
+            <Divider className="w-full" />
           </div>
         ) : null}
 
@@ -485,9 +527,7 @@ export function InboxItemInput({
           handleSubmit={handleSubmit}
         />
 
-        {isLoading && (
-          <p className="text-sm text-gray-600">Submitting decision...</p>
-        )}
+        {isLoading && <p className="text-sm text-gray-600">提交表单中...</p>}
         {selectedSubmitType && supportsMultipleMethods && (
           <p className="text-xs text-gray-500">
             Currently selected: {prettifyText(selectedSubmitType)}

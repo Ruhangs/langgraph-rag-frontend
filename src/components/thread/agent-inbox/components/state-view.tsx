@@ -1,3 +1,5 @@
+"use client";
+
 import { ChevronRight, X, ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
@@ -11,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { BaseMessage } from "@langchain/core/messages";
 import { ToolCall } from "@langchain/core/messages/tool";
 import { ToolCallTable } from "./tool-call-table";
-import { Button } from "@/components/ui/button";
+import { Button } from "antd";
 import { MarkdownText } from "../../markdown-text";
 
 interface StateViewRecursiveProps {
@@ -277,26 +279,26 @@ export function StateView({
         {view === "state" && (
           <Button
             onClick={() => setExpanded((prev) => !prev)}
-            variant="ghost"
+            type="text"
             className="text-gray-600"
-            size="sm"
-          >
-            {expanded ? (
-              <ChevronsUpDown className="h-4 w-4" />
-            ) : (
-              <ChevronsDownUp className="h-4 w-4" />
-            )}
-          </Button>
+            size="small"
+            icon={
+              expanded ? (
+                <ChevronsUpDown className="h-4 w-4" />
+              ) : (
+                <ChevronsDownUp className="h-4 w-4" />
+              )
+            }
+          />
         )}
 
         <Button
           onClick={() => handleShowSidePanel(false, false)}
-          variant="ghost"
+          type="text"
           className="text-gray-600"
-          size="sm"
-        >
-          <X className="h-4 w-4" />
-        </Button>
+          size="small"
+          icon={<X className="h-4 w-4" />}
+        />
       </div>
     </div>
   );

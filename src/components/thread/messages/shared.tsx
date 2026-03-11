@@ -1,17 +1,19 @@
-import {
-  XIcon,
-  SendHorizontal,
-  RefreshCcw,
-  Pencil,
-  Copy,
-  CopyCheck,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+"use client";
+
 import { TooltipIconButton } from "../tooltip-icon-button";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  CheckOutlined,
+  CloseOutlined,
+  CopyOutlined,
+  EditOutlined,
+  LeftOutlined,
+  RightOutlined,
+  SendOutlined,
+  SyncOutlined,
+} from "@ant-design/icons";
+import { message, Button } from "antd";
 
 function ContentCopyable({
   content,
@@ -21,48 +23,53 @@ function ContentCopyable({
   disabled: boolean;
 }) {
   const [copied, setCopied] = useState(false);
-
-  const handleCopy = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+  const [messageApi, contextHolder] = message.useMessage();
+  const handleCopy = (e: React.MouseEvent<HTMLElement, MouseEvent>) => {
     e.stopPropagation();
     navigator.clipboard.writeText(content);
     setCopied(true);
+    messageApi.success("复制成功");
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <TooltipIconButton
-      onClick={(e) => handleCopy(e)}
-      variant="ghost"
-      tooltip="Copy content"
-      disabled={disabled}
-    >
-      <AnimatePresence
-        mode="wait"
-        initial={false}
-      >
-        {copied ? (
-          <motion.div
-            key="check"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.15 }}
+    <>
+      {contextHolder}
+      <TooltipIconButton
+        onClick={handleCopy}
+        tooltip="复制内容"
+        type="text"
+        disabled={disabled}
+        icon={
+          <AnimatePresence
+            mode="wait"
+            initial={false}
           >
-            <CopyCheck className="text-green-500" />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="copy"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={{ duration: 0.15 }}
-          >
-            <Copy />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </TooltipIconButton>
+            {copied ? (
+              <motion.div
+                key="check"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.15 }}
+              >
+                <CheckOutlined color="green" />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="copy"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.15 }}
+              >
+                <CopyOutlined />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        }
+      ></TooltipIconButton>
+    </>
   );
 }
 
@@ -83,34 +90,30 @@ export function BranchSwitcher({
   return (
     <div className="flex items-center gap-2">
       <Button
-        variant="ghost"
-        size="icon"
-        className="size-6 p-1"
+        type="text"
+        classNames={{ icon: "flex items-center" }}
         onClick={() => {
           const prevBranch = branchOptions[index - 1];
           if (!prevBranch) return;
           onSelect(prevBranch);
         }}
         disabled={isLoading}
-      >
-        <ChevronLeft />
-      </Button>
+        icon={<LeftOutlined />}
+      ></Button>
       <span className="text-sm">
         {index + 1} / {branchOptions.length}
       </span>
       <Button
-        variant="ghost"
-        size="icon"
-        className="size-6 p-1"
+        type="text"
+        classNames={{ icon: "flex items-center" }}
         onClick={() => {
           const nextBranch = branchOptions[index + 1];
           if (!nextBranch) return;
           onSelect(nextBranch);
         }}
         disabled={isLoading}
-      >
-        <ChevronRight />
-      </Button>
+        icon={<RightOutlined />}
+      ></Button>
     </div>
   );
 }
@@ -136,14 +139,12 @@ export function CommandBar({
 }) {
   if (isHumanMessage && isAiMessage) {
     throw new Error(
-      "Can only set one of isHumanMessage or isAiMessage to true, not both.",
+      "AiMessage或HumanMessage只能设置其中一个为true，不能同时设置。",
     );
   }
 
   if (!isHumanMessage && !isAiMessage) {
-    throw new Error(
-      "One of isHumanMessage or isAiMessage must be set to true.",
-    );
+    throw new Error("HumanMessage和AiMessage中的一个必须设置为true。");
   }
 
   if (
@@ -153,7 +154,7 @@ export function CommandBar({
       handleSubmitEdit === undefined)
   ) {
     throw new Error(
-      "If isHumanMessage is true, all of isEditing, setIsEditing, and handleSubmitEdit must be set.",
+      "如果HumanMessage为true，则必须设置isEditing、setIsEditing和handleSubmitEdit的所有值。",
     );
   }
 
@@ -168,22 +169,20 @@ export function CommandBar({
       <div className="flex items-center gap-2">
         <TooltipIconButton
           disabled={isLoading}
-          tooltip="Cancel edit"
-          variant="ghost"
+          tooltip="取消编辑"
+          type="text"
           onClick={() => {
             setIsEditing(false);
           }}
-        >
-          <XIcon />
-        </TooltipIconButton>
+          icon={<CloseOutlined />}
+        ></TooltipIconButton>
         <TooltipIconButton
           disabled={isLoading}
-          tooltip="Submit"
-          variant="secondary"
+          tooltip="提交"
+          type="text"
           onClick={handleSubmitEdit}
-        >
-          <SendHorizontal />
-        </TooltipIconButton>
+          icon={<SendOutlined />}
+        ></TooltipIconButton>
       </div>
     );
   }
@@ -197,24 +196,22 @@ export function CommandBar({
       {isAiMessage && !!handleRegenerate && (
         <TooltipIconButton
           disabled={isLoading}
-          tooltip="Refresh"
-          variant="ghost"
+          tooltip="刷新"
+          type="text"
           onClick={handleRegenerate}
-        >
-          <RefreshCcw />
-        </TooltipIconButton>
+          icon={<SyncOutlined />}
+        ></TooltipIconButton>
       )}
       {showEdit && (
         <TooltipIconButton
           disabled={isLoading}
-          tooltip="Edit"
-          variant="ghost"
+          tooltip="编辑"
+          type="text"
           onClick={() => {
             setIsEditing?.(true);
           }}
-        >
-          <Pencil />
-        </TooltipIconButton>
+          icon={<EditOutlined />}
+        ></TooltipIconButton>
       )}
     </div>
   );

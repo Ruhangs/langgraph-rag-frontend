@@ -5,7 +5,7 @@ export type DecisionType = "approve" | "edit" | "reject";
 
 export interface Action {
   name: string;
-  args: Record<string, unknown>;
+  args: Record<string, Record<string, any>>;
 }
 
 export interface ActionRequest {

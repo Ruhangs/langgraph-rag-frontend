@@ -2,13 +2,7 @@
 
 import { forwardRef } from "react";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Button, ButtonProps } from "@/components/ui/button";
+import { Tooltip, Button, ButtonProps } from "antd";
 import { cn } from "@/lib/utils";
 
 export type TooltipIconButtonProps = ButtonProps & {
@@ -21,23 +15,18 @@ export const TooltipIconButton = forwardRef<
   TooltipIconButtonProps
 >(({ children, tooltip, side = "bottom", className, ...rest }, ref) => {
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            {...rest}
-            className={cn("size-6 p-1", className)}
-            ref={ref}
-          >
-            {children}
-            <span className="sr-only">{tooltip}</span>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side={side}>{tooltip}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Tooltip
+      placement={side}
+      title={tooltip}
+    >
+      <Button
+        {...rest}
+        classNames={{ icon: "flex items-center" }}
+        className={cn("size-6 p-1", className)}
+      >
+        {children}
+      </Button>
+    </Tooltip>
   );
 });
 

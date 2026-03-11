@@ -1,3 +1,5 @@
+"use client";
+
 import React, {
   createContext,
   useContext,
@@ -15,12 +17,9 @@ import {
   type RemoveUIMessage,
 } from "@langchain/langgraph-sdk/react-ui";
 import { useQueryState } from "nuqs";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { LangGraphLogoSVG } from "@/components/icons/langgraph";
-import { Label } from "@/components/ui/label";
 import { ArrowRight } from "lucide-react";
-import { PasswordInput } from "@/components/ui/password-input";
+import { Input, Button, Form } from "antd";
 import { getApiKey } from "@/lib/api-key";
 import { useThreads } from "./Thread";
 import { toast } from "sonner";
@@ -168,96 +167,96 @@ export const StreamProvider: React.FC<{ children: ReactNode }> = ({
         <div className="animate-in fade-in-0 zoom-in-95 bg-background flex max-w-3xl flex-col rounded-lg border shadow-lg">
           <div className="mt-14 flex flex-col gap-2 border-b p-6">
             <div className="flex flex-col items-start gap-2">
-              <LangGraphLogoSVG className="h-7" />
               <h1 className="text-xl font-semibold tracking-tight">
-                Agent Chat
+                智能学习助手
               </h1>
             </div>
             <p className="text-muted-foreground">
-              Welcome to Agent Chat! Before you get started, you need to enter
-              the URL of the deployment and the assistant / graph ID.
+              欢迎使用智能学习助手! 在开始之前，需要输入部署的URL和助手/图形ID。
             </p>
           </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-
-              const form = e.target as HTMLFormElement;
-              const formData = new FormData(form);
-              const apiUrl = formData.get("apiUrl") as string;
-              const assistantId = formData.get("assistantId") as string;
-              const apiKey = formData.get("apiKey") as string;
-
+          <Form
+            onFinish={(values) => {
+              const { apiUrl, assistantId, apiKey } = values;
               setApiUrl(apiUrl);
-              setApiKey(apiKey);
+              setApiKey(apiKey || "");
               setAssistantId(assistantId);
-
-              form.reset();
             }}
-            className="bg-muted/50 flex flex-col gap-6 p-6"
+            initialValues={{
+              apiUrl: apiUrl || DEFAULT_API_URL,
+              assistantId: assistantId || DEFAULT_ASSISTANT_ID,
+              apiKey: apiKey || "",
+            }}
+            style={{ padding: "1.5rem" }}
+            layout="vertical"
           >
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="apiUrl">
-                Deployment URL<span className="text-rose-500">*</span>
-              </Label>
-              <p className="text-muted-foreground text-sm">
-                This is the URL of your LangGraph deployment. Can be a local, or
-                production deployment.
-              </p>
-              <Input
-                id="apiUrl"
-                name="apiUrl"
-                className="bg-background"
-                defaultValue={apiUrl || DEFAULT_API_URL}
-                required
-              />
-            </div>
+            <Form.Item
+              name="apiUrl"
+              label={
+                <span>
+                  Deployment URL<span className="text-rose-500">*</span>
+                </span>
+              }
+              rules={[{ required: true, message: "请输入 Deployment URL" }]}
+              extra={
+                <p className="text-muted-foreground text-sm">
+                  This is the URL of your LangGraph deployment. Can be a local,
+                  or production deployment.
+                </p>
+              }
+            >
+              <Input className="bg-background" />
+            </Form.Item>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="assistantId">
-                Assistant / Graph ID<span className="text-rose-500">*</span>
-              </Label>
-              <p className="text-muted-foreground text-sm">
-                This is the ID of the graph (can be the graph name), or
-                assistant to fetch threads from, and invoke when actions are
-                taken.
-              </p>
-              <Input
-                id="assistantId"
-                name="assistantId"
-                className="bg-background"
-                defaultValue={assistantId || DEFAULT_ASSISTANT_ID}
-                required
-              />
-            </div>
+            <Form.Item
+              name="assistantId"
+              label={
+                <span>
+                  Assistant / Graph ID<span className="text-rose-500">*</span>
+                </span>
+              }
+              rules={[
+                { required: true, message: "请输入 Assistant / Graph ID" },
+              ]}
+              extra={
+                <p className="text-muted-foreground text-sm">
+                  This is the ID of the graph (can be the graph name), or
+                  assistant to fetch threads from, and invoke when actions are
+                  taken.
+                </p>
+              }
+            >
+              <Input className="bg-background" />
+            </Form.Item>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="apiKey">LangSmith API Key</Label>
-              <p className="text-muted-foreground text-sm">
-                This is <strong>NOT</strong> required if using a local LangGraph
-                server. This value is stored in your browser's local storage and
-                is only used to authenticate requests sent to your LangGraph
-                server.
-              </p>
-              <PasswordInput
-                id="apiKey"
-                name="apiKey"
-                defaultValue={apiKey ?? ""}
+            <Form.Item
+              name="apiKey"
+              label="LangSmith API Key"
+              extra={
+                <p className="text-muted-foreground text-sm">
+                  This is <strong>NOT</strong> required if using a local
+                  LangGraph server. This value is stored in your browser's local
+                  storage and is only used to authenticate requests sent to your
+                  LangGraph server.
+                </p>
+              }
+            >
+              <Input.Password
                 className="bg-background"
                 placeholder="lsv2_pt_..."
               />
-            </div>
+            </Form.Item>
 
             <div className="mt-2 flex justify-end">
               <Button
-                type="submit"
-                size="lg"
+                type="primary"
+                htmlType="submit"
+                icon={<ArrowRight className="size-5" />}
               >
-                Continue
-                <ArrowRight className="size-5" />
+                继续
               </Button>
             </div>
-          </form>
+          </Form>
         </div>
       </div>
     );

@@ -3,6 +3,9 @@ import "./globals.css";
 import { Inter } from "next/font/google";
 import React from "react";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { AntdRegistry } from "@ant-design/nextjs-registry";
+import { ConfigProvider } from "antd";
+import zhCN from "antd/locale/zh_CN";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -11,8 +14,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Agent Chat",
-  description: "Agent Chat UX by LangChain",
+  title: "智能学习助手",
+  description: "基于RAG的智能学习助手系统",
 };
 
 export default function RootLayout({
@@ -23,7 +26,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <NuqsAdapter>{children}</NuqsAdapter>
+        <ConfigProvider locale={zhCN}>
+          <NuqsAdapter>
+            <AntdRegistry>{children}</AntdRegistry>
+          </NuqsAdapter>
+        </ConfigProvider>
       </body>
     </html>
   );

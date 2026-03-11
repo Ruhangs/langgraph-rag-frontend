@@ -20,10 +20,10 @@ interface UseInterruptedActionsInput {
 
 interface UseInterruptedActionsValue {
   handleSubmit: (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent> | KeyboardEvent,
+    e: React.MouseEvent<HTMLElement, MouseEvent> | KeyboardEvent,
   ) => Promise<void>;
   handleResolve: (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    e: React.MouseEvent<HTMLElement, MouseEvent>,
   ) => Promise<void>;
   streaming: boolean;
   streamFinished: boolean;
@@ -104,7 +104,7 @@ export default function useInterruptedActions({
   };
 
   const handleSubmit = async (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent> | KeyboardEvent,
+    e: React.MouseEvent<HTMLElement, MouseEvent> | KeyboardEvent,
   ) => {
     e.preventDefault();
     const { decision, error } = buildDecisionFromState(
@@ -181,7 +181,7 @@ export default function useInterruptedActions({
   };
 
   const handleResolve = async (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    e: React.MouseEvent<HTMLElement, MouseEvent>,
   ) => {
     e.preventDefault();
     setLoading(true);

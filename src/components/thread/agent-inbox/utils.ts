@@ -123,7 +123,7 @@ export function createDefaultHumanResponse(
 
     const editedAction: Action = {
       name: actionRequest.name,
-      args: { ...actionRequest.args },
+      args: { ...actionRequest.args } as Record<string, Record<string, any>>,
     };
 
     responses.push({

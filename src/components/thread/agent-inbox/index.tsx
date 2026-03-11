@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
 import { Interrupt } from "@langchain/langgraph-sdk";
 import { cn } from "@/lib/utils";
@@ -57,7 +59,7 @@ export function ThreadView({ interrupt }: ThreadViewProps) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col rounded-2xl bg-gray-50 p-8 lg:flex-row">
+    <div className="flex h-full w-full flex-col rounded-xl bg-gray-50 p-4 lg:flex-row">
       {showSidePanel ? (
         <StateView
           handleShowSidePanel={handleShowSidePanel}
@@ -71,8 +73,7 @@ export function ThreadView({ interrupt }: ThreadViewProps) {
             <div className="flex flex-wrap items-center gap-2">
               {interrupts.map((it, idx) => {
                 const title =
-                  it.value?.action_requests?.[0]?.name ??
-                  `Interrupt ${idx + 1}`;
+                  it.value?.action_requests?.[0]?.name ?? `中断 ${idx + 1}`;
                 return (
                   <button
                     key={it.id ?? idx}
